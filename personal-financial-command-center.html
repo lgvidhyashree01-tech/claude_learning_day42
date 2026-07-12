@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Deck — Financial Command Center</title>
+<style>
+:root{
+  --ink:#0A0F1C; --panel:#121A2B; --panel-2:#182240; --panel-3:#1E2A4A;
+  --border:#253150; --border-soft:#1B2540;
+  --text:#E7ECF7; --text-dim:#8FA0C2; --text-faint:#5A6A8E;
+  --accent:#2DD4BF; --accent-dim:#1B8577; --accent-glow:rgba(45,212,191,.18);
+  --blue:#5EA8FF; --warn:#F5B942; --danger:#FF6B6B; --good:#34D399;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  --radius: 14px;
+  --shadow: 0 20px 60px -20px rgba(0,0,0,.6);
+}
+[data-theme="light"]{
+  --ink:#F3F5FA; --panel:#FFFFFF; --panel-2:#F7F9FD; --panel-3:#EEF2FA;
+  --border:#DDE4F0; --border-soft:#E7ECF7;
+  --text:#101528; --text-dim:#4A5578; --text-faint:#8B96B8;
+  --accent:#0F9C8C; --accent-dim:#0B7A6E; --accent-glow:rgba(15,156,140,.12);
+  --blue:#2563EB; --warn:#B7791F; --danger:#DC2626; --good:#15803D;
+  --shadow: 0 20px 50px -25px rgba(20,30,60,.25);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, var(--accent-glow), transparent 60%),
+    var(--ink);
+  color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.5;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent); color:#00201C;}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+a{color:inherit;}
+button{font-family:inherit; cursor:pointer;}
+input, select{font-family:var(--sans); color:var(--text); background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13.5px;}
+input:focus, select:focus, button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums;}
+
+/* ---------- Layout ---------- */
+.app{display:grid; grid-template-columns:248px 1fr; min-height:100vh;}
+.sidebar{
+  position:sticky; top:0; height:100vh; border-right:1px solid var(--border-soft);
+  background:linear-gradient(180deg, var(--panel), var(--panel) 60%, var(--ink));
+  padding:22px 14px; display:flex; flex-direction:column; gap:18px; overflow-y:auto; z-index:50;
+}
+.brand{display:flex; align-items:center; gap:10px; padding:0 8px;}
+.brand-mark{
+  width:34px; height:34px; border-radius:9px; flex:none;
+  background:conic-gradient(from 220deg, var(--accent), var(--blue), var(--accent));
+  display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow);
+}
+.brand-mark svg{width:18px; height:18px;}
+.brand-text{line-height:1.15;}
+.brand-text b{font-size:14px; letter-spacing:.2px;}
+.brand-text span{display:block; font-size:10.5px; color:var(--text-faint); letter-spacing:1.5px; text-transform:uppercase; margin-top:2px;}
+
+.navgroup{display:flex; flex-direction:column; gap:2px;}
+.navgroup h4{font-size:10px; text-transform:uppercase; letter-spacing:1.4px; color:var(--text-faint); padding:10px 10px 4px;}
+.navlink{
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px;
+  color:var(--text-dim); font-size:13px; text-decoration:none; border:1px solid transparent;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.navlink:hover{background:var(--panel-2); color:var(--text);}
+.navlink.active{background:var(--panel-3); color:var(--text); border-color:var(--border);}
+.navlink .dot{width:6px; height:6px; border-radius:50%; background:var(--text-faint); flex:none;}
+.navlink.active .dot{background:var(--accent); box-shadow:0 0 8px var(--accent);}
+
+.sidebar-foot{margin-top:auto; display:flex; flex-direction:column; gap:8px;}
+.theme-toggle{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12.5px; color:var(--text-dim);
+}
+.switch{width:36px; height:20px; border-radius:20px; background:var(--border); position:relative; flex:none; transition:background .2s;}
+.switch::after{content:''; position:absolute; width:16px; height:16px; border-radius:50%; background:var(--text); top:2px; left:2px; transition:transform .2s;}
+[data-theme="light"] .switch{background:var(--accent);}
+[data-theme="light"] .switch::after{transform:translateX(16px); background:#fff;}
+
+main{min-width:0; padding:26px 30px 80px;}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px;
+  flex-wrap:wrap;
+}
+.topbar h1{font-size:20px; letter-spacing:.2px;}
+.topbar p{color:var(--text-dim); font-size:12.5px; margin-top:3px;}
+.topbar-actions{display:flex; gap:8px; align-items:center;}
+.btn{
+  display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:9px; font-size:12.5px; font-weight:600;
+  border:1px solid var(--border); background:var(--panel-2); color:var(--text); transition:transform .12s, border-color .12s, background .12s;
+}
+.btn:hover{border-color:var(--accent); transform:translateY(-1px);}
+.btn.primary{background:linear-gradient(135deg, var(--accent), var(--accent-dim)); color:#00211D; border:none;}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn svg{width:14px; height:14px;}
+
+section.module{margin-bottom:34px; scroll-margin-top:20px;}
+.module-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+.module-head h2{font-size:15.5px; letter-spacing:.3px;}
+.module-head .eyebrow{font-size:10.5px; text-transform:uppercase; letter-spacing:1.6px; color:var(--accent); font-weight:700; display:block; margin-bottom:3px;}
+.module-head p{color:var(--text-faint); font-size:12px; max-width:520px;}
+
+.grid{display:grid; gap:14px;}
+.g4{grid-template-columns:repeat(4, 1fr);}
+.g3{grid-template-columns:repeat(3, 1fr);}
+.g2{grid-template-columns:repeat(2, 1fr);}
+.g12{grid-template-columns:repeat(12, 1fr);}
+@media (max-width:1080px){ .g4{grid-template-columns:repeat(2,1fr);} .g3{grid-template-columns:repeat(2,1fr);} .g2{grid-template-columns:1fr;} }
+@media (max-width:640px){ .g4,.g3{grid-template-columns:1fr;} }
+
+.card{
+  background:linear-gradient(180deg, var(--panel-2), var(--panel));
+  border:1px solid var(--border-soft); border-radius:var(--radius); padding:16px;
+  position:relative; overflow:hidden;
+}
+.card.pad-lg{padding:20px;}
+.card h3{font-size:12.5px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px;}
+
+/* KPI cards */
+.kpi{display:flex; flex-direction:column; gap:6px;}
+.kpi .val{font-family:var(--mono); font-size:26px; font-weight:600; letter-spacing:-.5px;}
+.kpi .label{font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px;}
+.kpi .delta{font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:4px; width:fit-content; padding:2px 7px; border-radius:20px;}
+.delta.up{color:var(--good); background:rgba(52,211,153,.12);}
+.delta.down{color:var(--danger); background:rgba(255,107,107,.12);}
+.delta.flat{color:var(--text-dim); background:var(--panel-3);}
+.spark{width:100%; height:36px; display:block; margin-top:2px;}
+
+/* Gauge cluster */
+.gauge-cluster{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+.gauge-card{display:flex; flex-direction:column; align-items:center; text-align:center; padding:18px 10px 14px;}
+.gauge-card canvas{display:block;}
+.gauge-readout{font-family:var(--mono); font-size:24px; font-weight:700; margin-top:-6px;}
+.gauge-title{font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-dim); margin-top:4px;}
+.gauge-sub{font-size:10.5px; color:var(--text-faint); margin-top:2px;}
+@media (max-width:900px){.gauge-cluster{grid-template-columns:1fr;}}
+
+/* chart canvas */
+.chart-wrap{width:100%;}
+canvas.chart{width:100%; display:block;}
+.legend{display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-dim);}
+.legend .item{display:flex; align-items:center; gap:6px;}
+.legend .sw{width:9px; height:9px; border-radius:2px;}
+
+/* tables/lists */
+table{width:100%; border-collapse:collapse; font-size:13px;}
+th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--text-faint); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--border);}
+td{padding:10px 10px; border-bottom:1px solid var(--border-soft);}
+tr:last-child td{border-bottom:none;}
+.tag{font-size:10.5px; padding:3px 8px; border-radius:20px; font-weight:700; letter-spacing:.3px;}
+.tag.good{background:rgba(52,211,153,.14); color:var(--good);}
+.tag.warn{background:rgba(245,185,66,.14); color:var(--warn);}
+.tag.bad{background:rgba(255,107,107,.14); color:var(--danger);}
+
+/* progress bars */
+.progress{height:8px; border-radius:20px; background:var(--panel-3); overflow:hidden; border:1px solid var(--border-soft);}
+.progress > i{display:block; height:100%; background:linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius:20px;}
+
+/* editable field */
+.field{display:flex; flex-direction:column; gap:5px;}
+.field label{font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.6px;}
+.field input{width:100%;}
+
+/* insight cards */
+.insight{
+  display:flex; gap:12px; padding:14px; border-radius:12px; border:1px solid var(--border-soft); background:var(--panel-2);
+}
+.insight .icon{width:32px; height:32px; border-radius:9px; flex:none; display:flex; align-items:center; justify-content:center; font-size:15px;}
+.insight.pos .icon{background:rgba(52,211,153,.15); color:var(--good);}
+.insight.warn .icon{background:rgba(245,185,66,.15); color:var(--warn);}
+.insight.risk .icon{background:rgba(255,107,107,.15); color:var(--danger);}
+.insight h4{font-size:13px; margin-bottom:3px;}
+.insight p{font-size:12px; color:var(--text-dim); line-height:1.5;}
+
+/* checklist */
+.checklist{display:flex; flex-direction:column; gap:2px;}
+.check-item{display:flex; align-items:center; gap:10px; padding:9px 6px; border-bottom:1px solid var(--border-soft); font-size:13px;}
+.check-item:last-child{border-bottom:none;}
+.check-item input{width:16px; height:16px; accent-color:var(--accent);}
+.check-item.done span{color:var(--text-faint); text-decoration:line-through;}
+
+/* sliders */
+.slider-row{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
+.slider-row .top{display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim);}
+.slider-row .top b{color:var(--text); font-family:var(--mono);}
+input[type=range]{-webkit-appearance:none; width:100%; height:6px; border-radius:6px; background:var(--panel-3); border:1px solid var(--border-soft);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--ink); cursor:pointer; box-shadow:0 0 0 1px var(--accent);}
+input[type=range]::-moz-range-thumb{width:16px; height:16px; border-radius:50%; background:var(--accent); border:3px solid var(--ink); cursor:pointer;}
+
+/* health score hero */
+.health-hero{display:grid; grid-template-columns:220px 1fr; gap:26px; align-items:center;}
+@media (max-width:900px){.health-hero{grid-template-columns:1fr; text-align:center;}}
+.score-verdict{font-size:20px; font-weight:700; margin-bottom:6px;}
+.score-desc{color:var(--text-dim); font-size:13px; max-width:520px; line-height:1.6;}
+.factor-row{display:flex; align-items:center; gap:10px; margin-top:12px; font-size:12px;}
+.factor-row .fname{width:130px; color:var(--text-dim); flex:none;}
+.factor-row .progress{flex:1;}
+.factor-row .fval{width:42px; text-align:right; font-family:var(--mono); color:var(--text-faint); flex:none;}
+
+/* subscriptions & goals */
+.sub-row{display:grid; grid-template-columns:1fr 90px 100px 90px; gap:10px; align-items:center; padding:10px 6px; border-bottom:1px solid var(--border-soft); font-size:12.5px;}
+.sub-row:last-child{border-bottom:none;}
+.sub-row .name{font-weight:600;}
+.sub-row .cat{color:var(--text-faint); font-size:11px;}
+@media (max-width:640px){.sub-row{grid-template-columns:1fr; gap:4px;}}
+
+.goal-card{padding:16px;}
+.goal-card .top{display:flex; justify-content:space-between; margin-bottom:8px; align-items:center;}
+.goal-card h4{font-size:13.5px;}
+.goal-card .meta{font-size:11.5px; color:var(--text-faint); margin-top:8px; display:flex; justify-content:space-between;}
+
+footer.page-foot{margin-top:50px; padding-top:20px; border-top:1px solid var(--border-soft); color:var(--text-faint); font-size:11.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+
+.hint{font-size:11px; color:var(--text-faint); margin-top:6px;}
+
+/* modal for edit */
+.modal-bg{position:fixed; inset:0; background:rgba(5,8,16,.6); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:200; padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:620px; max-height:86vh; overflow-y:auto; box-shadow:var(--shadow);}
+.modal h3{font-size:15px; margin-bottom:14px;}
+.modal .grid{margin-bottom:14px;}
+.modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+
+/* mobile nav toggle */
+.menu-btn{display:none;}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:fixed; left:0; top:0; width:248px; transform:translateX(-100%); transition:transform .25s; box-shadow:var(--shadow);}
+  .sidebar.open{transform:translateX(0);}
+  .menu-btn{display:flex;}
+  main{padding:20px 16px 70px;}
+}
+
+@media print{
+  .sidebar, .topbar-actions, .menu-btn, .no-print{display:none !important;}
+  .app{display:block;}
+  main{padding:0;}
+  body{background:#fff; color:#000;}
+  .card{border:1px solid #ccc; break-inside:avoid;}
+  section.module{margin-bottom:16px;}
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="modal-bg no-print" id="editModal">
+  <div class="modal">
+    <h3>Update your numbers</h3>
+    <div class="grid g2" id="editFields"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveEdits()">Save &amp; recalculate</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar no-print" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#00211D" stroke-width="2.4" stroke-linecap="round"><path d="M4 18 L9 10 L13 14 L20 5"/></svg></div>
+      <div class="brand-text"><b>Command Deck</b><span>Financial Control</span></div>
+    </div>
+    <nav class="navgroup">
+      <h4>Deck</h4>
+      <a class="navlink" href="#overview"><i class="dot"></i>Overview</a>
+      <a class="navlink" href="#cashflow"><i class="dot"></i>Cash Flow</a>
+      <a class="navlink" href="#revenue"><i class="dot"></i>Revenue &amp; Margin</a>
+      <a class="navlink" href="#burn"><i class="dot"></i>Burn &amp; Expenses</a>
+    </nav>
+    <nav class="navgroup">
+      <h4>Growth</h4>
+      <a class="navlink" href="#fundraising"><i class="dot"></i>Fundraising</a>
+      <a class="navlink" href="#treasury"><i class="dot"></i>Treasury</a>
+      <a class="navlink" href="#subscriptions"><i class="dot"></i>Subscriptions</a>
+      <a class="navlink" href="#goals"><i class="dot"></i>Goals</a>
+    </nav>
+    <nav class="navgroup">
+      <h4>Strategy</h4>
+      <a class="navlink" href="#simulator"><i class="dot"></i>What-If Simulator</a>
+      <a class="navlink" href="#insights"><i class="dot"></i>AI Insights</a>
+      <a class="navlink" href="#reports"><i class="dot"></i>Reports</a>
+      <a class="navlink" href="#playbook"><i class="dot"></i>Playbook</a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="themeLabel">Dark mode</span><span class="switch"></span></button>
+      <button class="btn" style="width:100%; justify-content:center;" onclick="openModal()">✎ Edit business data</button>
+    </div>
+  </aside>
+
+  <main>
+    <button class="btn menu-btn no-print" style="margin-bottom:14px;" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+
+    <div class="topbar">
+      <div>
+        <h1 id="companyTitle">Command Deck</h1>
+        <p>Growth-stage cash flow &amp; profitability control tower · last updated <span id="lastUpdated" class="mono"></span></p>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn" onclick="window.print()">🖨 Print report</button>
+        <button class="btn primary" onclick="openModal()">✎ Edit data</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="module" id="overview">
+      <div class="module-head">
+        <div><span class="eyebrow">01 · Command Deck</span><h2>Overview</h2></div>
+        <p>The instrument cluster below reads your business's vitals in real time as you edit figures.</p>
+      </div>
+
+      <div class="card pad-lg" style="margin-bottom:14px;">
+        <div class="health-hero">
+          <div style="display:flex; justify-content:center;"><canvas id="gaugeHealth" width="220" height="220"></canvas></div>
+          <div>
+            <div class="score-verdict" id="healthVerdict">—</div>
+            <p class="score-desc" id="healthDesc">—</p>
+            <div id="factorRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:14px;">
+        <div class="card kpi"><h3>Cash Balance</h3><div class="val mono" id="kpiCash">—</div><div id="kpiCashDelta"></div><canvas class="spark" id="sparkCash"></canvas></div>
+        <div class="card kpi"><h3>Net Monthly Burn</h3><div class="val mono" id="kpiBurn">—</div><div id="kpiBurnDelta"></div><canvas class="spark" id="sparkBurn"></canvas></div>
+        <div class="card kpi"><h3>Cash Runway</h3><div class="val mono" id="kpiRunway">—</div><div id="kpiRunwayDelta"></div><canvas class="spark" id="sparkRunway"></canvas></div>
+        <div class="card kpi"><h3>Revenue Growth (MoM)</h3><div class="val mono" id="kpiGrowth">—</div><div id="kpiGrowthDelta"></div><canvas class="spark" id="sparkGrowth"></canvas></div>
+      </div>
+
+      <div class="gauge-cluster">
+        <div class="card gauge-card"><canvas id="gaugeRunway" width="170" height="110"></canvas><div class="gauge-readout" id="gRunwayVal">—</div><div class="gauge-title">Runway</div><div class="gauge-sub">months of cash left</div></div>
+        <div class="card gauge-card"><canvas id="gaugeBurnMult" width="170" height="110"></canvas><div class="gauge-readout" id="gBurnVal">—</div><div class="gauge-title">Burn Multiple</div><div class="gauge-sub">$ burned per $1 net-new revenue</div></div>
+        <div class="card gauge-card"><canvas id="gaugeRule40" width="170" height="110"></canvas><div class="gauge-readout" id="gRule40Val">—</div><div class="gauge-title">Rule of 40</div><div class="gauge-sub">growth % + profit margin %</div></div>
+      </div>
+    </section>
+
+    <!-- CASH FLOW -->
+    <section class="module" id="cashflow">
+      <div class="module-head">
+        <div><span class="eyebrow">02 · Liquidity</span><h2>Cash Flow</h2></div>
+        <p>Inflows vs. outflows over the trailing 6 months, and a forward-looking runway projection.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card pad-lg">
+          <h3>Inflows vs Outflows (6mo)</h3>
+          <div class="chart-wrap"><canvas class="chart" id="chartCashBars" height="220"></canvas></div>
+          <div class="legend"><span class="item"><i class="sw" style="background:var(--accent)"></i>Revenue</span><span class="item"><i class="sw" style="background:var(--danger)"></i>Expenses</span></div>
+        </div>
+        <div class="card pad-lg">
+          <h3>Cash Balance Forecast (next 6mo, at current burn)</h3>
+          <div class="chart-wrap"><canvas class="chart" id="chartCashForecast" height="220"></canvas></div>
+          <p class="hint" id="forecastHint">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVENUE -->
+    <section class="module" id="revenue">
+      <div class="module-head">
+        <div><span class="eyebrow">03 · Growth</span><h2>Revenue &amp; Margin</h2></div>
+        <p>Top-line trend, gross margin, and profitability trajectory.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card pad-lg">
+          <h3>Revenue Trend</h3>
+          <div class="chart-wrap"><canvas class="chart" id="chartRevenue" height="220"></canvas></div>
+        </div>
+        <div class="card pad-lg">
+          <h3>Margin Breakdown</h3>
+          <div class="chart-wrap" style="display:flex; align-items:center; gap:20px;">
+            <canvas id="chartMarginDonut" width="180" height="180"></canvas>
+            <div id="marginLegend" style="flex:1;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BURN / EXPENSES -->
+    <section class="module" id="burn">
+      <div class="module-head">
+        <div><span class="eyebrow">04 · Discipline</span><h2>Burn &amp; Expenses</h2></div>
+        <p>Where the money goes each month, and how spend compares to budget.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card pad-lg">
+          <h3>Expense Categories</h3>
+          <div class="chart-wrap" style="display:flex; align-items:center; gap:20px;">
+            <canvas id="chartExpenseDonut" width="180" height="180"></canvas>
+            <div id="expenseLegend" style="flex:1;"></div>
+          </div>
+        </div>
+        <div class="card pad-lg">
+          <h3>Budget vs Actual</h3>
+          <div id="budgetRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNDRAISING -->
+    <section class="module" id="fundraising">
+      <div class="module-head">
+        <div><span class="eyebrow">05 · Capital</span><h2>Fundraising &amp; Investor Readiness</h2></div>
+        <p>Tracking your raise, and the metrics investors will scrutinize.</p>
+      </div>
+      <div class="grid g12">
+        <div class="card pad-lg" style="grid-column:span 5;">
+          <h3>Round Progress</h3>
+          <div class="val mono" id="raiseAmount" style="font-size:24px;">—</div>
+          <p class="hint" id="raiseTarget">—</p>
+          <div class="progress" style="height:12px; margin-top:10px;"><i id="raiseBar" style="width:0%"></i></div>
+          <div class="grid g2" style="margin-top:16px;">
+            <div class="field"><label>Target raise ($)</label><div class="mono" id="dispTarget">—</div></div>
+            <div class="field"><label>Committed ($)</label><div class="mono" id="dispRaised">—</div></div>
+          </div>
+        </div>
+        <div class="card pad-lg" style="grid-column:span 7;">
+          <h3>Investor Readiness Scorecard</h3>
+          <table>
+            <thead><tr><th>Metric</th><th>Value</th><th>Benchmark</th><th>Status</th></tr></thead>
+            <tbody id="investorTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREASURY -->
+    <section class="module" id="treasury">
+      <div class="module-head">
+        <div><span class="eyebrow">06 · Idle Cash</span><h2>Treasury Allocation</h2></div>
+        <p>How reserve cash beyond operating needs is deployed.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card pad-lg">
+          <h3>Allocation</h3>
+          <div class="chart-wrap" style="display:flex; align-items:center; gap:20px;">
+            <canvas id="chartTreasuryDonut" width="180" height="180"></canvas>
+            <div id="treasuryLegend" style="flex:1;"></div>
+          </div>
+        </div>
+        <div class="card pad-lg">
+          <h3>Notes</h3>
+          <p style="color:var(--text-dim); font-size:13px; line-height:1.7;">Operating cash should stay liquid to cover payroll and short-term obligations. Reserves beyond a 3–4 month buffer are commonly parked in money-market funds or short-duration treasuries to earn yield without risking principal — review allocation quarterly against your runway trajectory.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTIONS -->
+    <section class="module" id="subscriptions">
+      <div class="module-head">
+        <div><span class="eyebrow">07 · Recurring Spend</span><h2>Subscriptions &amp; Tools</h2></div>
+        <p>Software and recurring vendor costs — a common silent leak at scale.</p>
+      </div>
+      <div class="card pad-lg">
+        <div class="sub-row" style="font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.6px;">
+          <div>Tool</div><div>Monthly</div><div>Renews</div><div>Owner</div>
+        </div>
+        <div id="subRows"></div>
+        <p class="hint" id="subTotal">—</p>
+      </div>
+    </section>
+
+    <!-- GOALS -->
+    <section class="module" id="goals">
+      <div class="module-head">
+        <div><span class="eyebrow">08 · Milestones</span><h2>Goals &amp; Progress</h2></div>
+        <p>The targets this quarter's cash and growth decisions are aimed at.</p>
+      </div>
+      <div class="grid g3" id="goalCards"></div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section class="module" id="simulator">
+      <div class="module-head">
+        <div><span class="eyebrow">09 · Strategy</span><h2>What-If Simulator</h2></div>
+        <p>Drag the levers to see how hiring, growth, and spend decisions ripple into runway and burn multiple.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card pad-lg">
+          <div class="slider-row">
+            <div class="top"><span>Revenue growth rate (monthly)</span><b id="simGrowthLbl">—</b></div>
+            <input type="range" id="simGrowth" min="-10" max="30" step="1">
+          </div>
+          <div class="slider-row">
+            <div class="top"><span>New hires (fully-loaded $9k/mo each)</span><b id="simHiresLbl">—</b></div>
+            <input type="range" id="simHires" min="-10" max="30" step="1">
+          </div>
+          <div class="slider-row">
+            <div class="top"><span>Non-payroll spend change</span><b id="simSpendLbl">—</b></div>
+            <input type="range" id="simSpend" min="-30" max="50" step="5">
+          </div>
+          <button class="btn" onclick="resetSimulator()">↺ Reset levers</button>
+        </div>
+        <div class="card pad-lg">
+          <h3>Projected Impact</h3>
+          <div class="grid g2">
+            <div class="kpi"><div class="label">New Runway</div><div class="val mono" id="simRunway">—</div></div>
+            <div class="kpi"><div class="label">New Net Burn</div><div class="val mono" id="simBurn">—</div></div>
+            <div class="kpi"><div class="label">New Burn Multiple</div><div class="val mono" id="simBurnMult">—</div></div>
+            <div class="kpi"><div class="label">New Rule of 40</div><div class="val mono" id="simRule40">—</div></div>
+          </div>
+          <div class="chart-wrap" style="margin-top:14px;"><canvas class="chart" id="chartSim" height="180"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section class="module" id="insights">
+      <div class="module-head">
+        <div><span class="eyebrow">10 · Recommendations</span><h2>AI Insights</h2></div>
+        <p>Generated from your current figures — regenerates automatically when data changes.</p>
+      </div>
+      <div class="grid g2" id="insightCards"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="module" id="reports">
+      <div class="module-head">
+        <div><span class="eyebrow">11 · Export</span><h2>Reports</h2></div>
+        <p>A print-ready investor summary built from your live figures.</p>
+      </div>
+      <div class="card pad-lg">
+        <h3>Investor-ready one-pager</h3>
+        <p style="color:var(--text-dim); font-size:13px; margin-bottom:14px;">Includes headline KPIs, health score, cash flow trend, and investor readiness scorecard from the sections above. Click print and select "Save as PDF" for a shareable file.</p>
+        <button class="btn primary" onclick="window.print()">🖨 Print / Save as PDF</button>
+      </div>
+    </section>
+
+    <!-- PLAYBOOK -->
+    <section class="module" id="playbook">
+      <div class="module-head">
+        <div><span class="eyebrow">12 · Literacy</span><h2>Playbook</h2></div>
+        <p>Tips, a working checklist, and prompts to keep learning with Claude.</p>
+      </div>
+      <div class="grid g3">
+        <div class="card pad-lg">
+          <h3>Tips for scaling businesses</h3>
+          <ul style="padding-left:18px; color:var(--text-dim); font-size:12.5px; line-height:2;">
+            <li>Track burn multiple alongside growth — fast growth funded by inefficient spend is fragile.</li>
+            <li>Keep 3–6 months of runway in cash-equivalents, not growth bets.</li>
+            <li>Re-forecast monthly, not quarterly, once headcount passes 50.</li>
+            <li>Audit subscriptions every quarter — seat sprawl compounds silently.</li>
+            <li>Start the next raise 6–9 months before runway hits zero.</li>
+          </ul>
+        </div>
+        <div class="card pad-lg">
+          <h3>Monthly close checklist</h3>
+          <div class="checklist" id="checklist"></div>
+        </div>
+        <div class="card pad-lg">
+          <h3>Prompts to ask Claude</h3>
+          <ul style="padding-left:18px; color:var(--text-dim); font-size:12.5px; line-height:2;">
+            <li>"Explain burn multiple and what's a healthy range for my stage."</li>
+            <li>"Help me build a 12-month cash flow model from these figures."</li>
+            <li>"What questions will Series B investors ask about my metrics?"</li>
+            <li>"Review my expense categories for cost-cutting opportunities."</li>
+            <li>"Draft a board update summarizing this month's financials."</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <span>Personal Financial Command Center · figures are illustrative until you edit your data · stored locally in your browser</span>
+      <span>Not financial advice.</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ================= DATA MODEL ================= */
+const DEFAULTS = {
+  company: "Northbeam Robotics",
+  cash: 2400000,
+  monthlyRevenue: 480000,
+  prevMonthlyRevenue: 410000,
+  grossMarginPct: 68,
+  headcount: 62,
+  targetRaise: 8000000,
+  raisedSoFar: 3200000,
+  expenses: { Payroll: 380000, "Tools & Software": 42000, Marketing: 90000, Facilities: 38000, "Other Opex": 90000 },
+  budget: { Payroll: 370000, "Tools & Software": 38000, Marketing: 100000, Facilities: 38000, "Other Opex": 80000 },
+  revHistory: [340000, 365000, 385000, 400000, 410000, 480000],
+  expHistory: [520000, 545000, 560000, 590000, 610000, 640000],
+  treasury: { "Operating cash": 1200000, "Money market fund": 800000, "Short-term treasuries": 400000 },
+  subscriptions: [
+    { name: "CloudStack Infra", cat: "Infrastructure", cost: 14200, renews: "Aug 2026", owner: "Eng" },
+    { name: "SalesOrbit CRM", cat: "Sales", cost: 3800, renews: "Sep 2026", owner: "RevOps" },
+    { name: "PeopleHub HRIS", cat: "People", cost: 2100, renews: "Oct 2026", owner: "People" },
+    { name: "DataViz Suite", cat: "Analytics", cost: 1900, renews: "Jul 2026", owner: "Data" },
+    { name: "SecureVault", cat: "Security", cost: 3200, renews: "Dec 2026", owner: "Security" }
+  ],
+  goals: [
+    { name: "Close Series B", target: 8000000, current: 3200000, unit: "$" },
+    { name: "Hit profitability", target: 100, current: 62, unit: "%" },
+    { name: "Reduce burn multiple to 1.5", target: 1.5, current: 2.2, unit: "x", inverse: true }
+  ],
+  checklist: [
+    { t: "Reconcile bank & card statements", done: true },
+    { t: "Close the books & tag expenses", done: true },
+    { t: "Update cash flow forecast", done: false },
+    { t: "Review subscriptions for unused seats", done: false },
+    { t: "Send board/investor update", done: false },
+    { t: "Re-check runway & burn multiple", done: false }
+  ],
+  simGrowth: 15, simHires: 0, simSpend: 0
+};
+
+let data = loadData();
+function loadData(){
+  try{
+    const raw = localStorage.getItem('pfcc_data_v1');
+    if(raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function saveData(){ localStorage.setItem('pfcc_data_v1', JSON.stringify(data)); }
+
+/* ================= THEME ================= */
+function toggleTheme(){
+  const cur = document.body.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.body.setAttribute('data-theme', next);
+  document.getElementById('themeLabel').textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
+  localStorage.setItem('pfcc_theme', next);
+  renderAll();
+}
+(function initTheme(){
+  const saved = localStorage.getItem('pfcc_theme') || 'dark';
+  document.body.setAttribute('data-theme', saved);
+  document.getElementById('themeLabel').textContent = saved === 'dark' ? 'Dark mode' : 'Light mode';
+})();
+
+/* ================= NAV ACTIVE STATE ================= */
+const navlinks = document.querySelectorAll('.navlink');
+navlinks.forEach(l => l.addEventListener('click', () => {
+  navlinks.forEach(x=>x.classList.remove('active'));
+  l.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+}));
+const sections = document.querySelectorAll('section.module');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navlinks.forEach(l=>l.classList.toggle('active', l.getAttribute('href') === '#'+e.target.id));
+    }
+  });
+}, {rootMargin:'-40% 0px -50% 0px'});
+sections.forEach(s=>io.observe(s));
+
+/* ================= HELPERS ================= */
+function fmtMoney(n, opts={}){
+  const sign = n < 0 ? '-' : '';
+  n = Math.abs(n);
+  if(opts.compact && n >= 1000){
+    if(n >= 1000000) return sign + '$' + (n/1000000).toFixed(2) + 'M';
+    return sign + '$' + (n/1000).toFixed(0) + 'K';
+  }
+  return sign + '$' + n.toLocaleString('en-US', {maximumFractionDigits:0});
+}
+function fmtPct(n, digits=1){ return (n>=0?'+':'') + n.toFixed(digits) + '%'; }
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function css(v){ return getComputedStyle(document.body).getPropertyValue(v).trim(); }
+
+/* ================= DERIVED METRICS ================= */
+function computeMetrics(d){
+  const netBurn = d.expenses ? Object.values(d.expenses).reduce((a,b)=>a+b,0) - d.monthlyRevenue : 0;
+  const totalExpenses = Object.values(d.expenses).reduce((a,b)=>a+b,0);
+  const growthAbs = d.monthlyRevenue - d.prevMonthlyRevenue;
+  const growthPct = d.prevMonthlyRevenue ? (growthAbs / d.prevMonthlyRevenue) * 100 : 0;
+  const runway = netBurn > 0 ? d.cash / netBurn : Infinity;
+  const burnMultiple = growthAbs > 0 ? netBurn / growthAbs : (netBurn <= 0 ? 0 : 99);
+  const profitMarginPct = d.monthlyRevenue ? ((d.monthlyRevenue - totalExpenses) / d.monthlyRevenue) * 100 : 0;
+  const rule40 = growthPct + profitMarginPct;
+  return { netBurn, totalExpenses, growthAbs, growthPct, runway, burnMultiple, profitMarginPct, rule40 };
+}
+
+function healthScore(m){
+  // Runway score (0-25): 12+ months = full
+  const runwayScore = m.runway === Infinity ? 25 : clamp((m.runway/12)*25, 0, 25);
+  // Burn multiple score (0-25): <=1 best, >=4 worst
+  let bmScore;
+  if(m.netBurn <= 0) bmScore = 25;
+  else bmScore = clamp(25 - ((m.burnMultiple-1)/3)*25, 0, 25);
+  // Growth score (0-25): 0%->0, 15%+ -> full
+  const growthScore = clamp((m.growthPct/15)*25, 0, 25);
+  // Margin score (0-25): 0%->0, 70%+ -> full
+  const marginScore = clamp((m.profitMarginPct+20)/70*25, 0, 25);
+  const total = runwayScore + bmScore + growthScore + marginScore;
+  return { total: clamp(total,0,100), runwayScore, bmScore, growthScore, marginScore };
+}
+
+/* ================= CANVAS CHART UTILS ================= */
+function setupCanvas(canvas, hCss){
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || canvas.parentElement.clientWidth;
+  const h = hCss || canvas.clientHeight || 100;
+  canvas.width = w*dpr; canvas.height = h*dpr;
+  canvas.style.height = h+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  return {ctx, w, h};
+}
+
+function drawLineChart(canvas, series, opts={}){
+  const {ctx,w,h} = setupCanvas(canvas, opts.height||220);
+  ctx.clearRect(0,0,w,h);
+  const pad = {t:14,r:14,b:26,l:44};
+  const allVals = series.flatMap(s=>s.data);
+  let min = Math.min(...allVals), max = Math.max(...allVals);
+  if(min===max){ min-=1; max+=1; }
+  const range = max-min;
+  min -= range*0.1; max += range*0.15;
+  const n = series[0].data.length;
+  const xW = (w-pad.l-pad.r)/(n-1);
+  // grid
+  ctx.strokeStyle = css('--border-soft'); ctx.lineWidth = 1;
+  ctx.fillStyle = css('--text-faint'); ctx.font = '10px ' + css('--sans');
+  for(let i=0;i<=4;i++){
+    const y = pad.t + (h-pad.t-pad.b)*i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    const val = max - (max-min)*i/4;
+    ctx.fillText(fmtMoney(val,{compact:true}), 2, y+3);
+  }
+  series.forEach(s=>{
+    ctx.beginPath();
+    s.data.forEach((v,i)=>{
+      const x = pad.l + xW*i;
+      const y = pad.t + (h-pad.t-pad.b)*(1-(v-min)/(max-min));
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2.4; ctx.lineJoin='round'; ctx.stroke();
+    // fill
+    if(s.fill){
+      const grad = ctx.createLinearGradient(0,pad.t,0,h-pad.b);
+      grad.addColorStop(0, s.color+'33'); grad.addColorStop(1, s.color+'00');
+      ctx.lineTo(pad.l+xW*(n-1), h-pad.b); ctx.lineTo(pad.l, h-pad.b); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+    }
+    // dots
+    s.data.forEach((v,i)=>{
+      const x = pad.l + xW*i;
+      const y = pad.t + (h-pad.t-pad.b)*(1-(v-min)/(max-min));
+      ctx.beginPath(); ctx.arc(x,y,2.6,0,7); ctx.fillStyle = s.color; ctx.fill();
+    });
+  });
+  // x labels
+  if(opts.labels){
+    ctx.fillStyle = css('--text-faint'); ctx.font = '10px '+css('--sans'); ctx.textAlign='center';
+    opts.labels.forEach((lb,i)=>{ ctx.fillText(lb, pad.l+xW*i, h-8); });
+    ctx.textAlign='left';
+  }
+}
+
+function drawBarChart(canvas, groups, opts={}){
+  const {ctx,w,h} = setupCanvas(canvas, opts.height||220);
+  ctx.clearRect(0,0,w,h);
+  const pad = {t:14,r:10,b:26,l:44};
+  const allVals = groups.flatMap(g=>g.values);
+  const max = Math.max(...allVals)*1.15;
+  ctx.strokeStyle = css('--border-soft'); ctx.fillStyle = css('--text-faint'); ctx.font='10px '+css('--sans');
+  for(let i=0;i<=4;i++){
+    const y = pad.t + (h-pad.t-pad.b)*i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(fmtMoney(max-(max)*i/4,{compact:true}), 2, y+3);
+  }
+  const gW = (w-pad.l-pad.r)/groups.length;
+  const barCount = groups[0].values.length;
+  groups.forEach((g,gi)=>{
+    const groupX = pad.l + gW*gi;
+    const barW = (gW*0.6)/barCount;
+    g.values.forEach((v,vi)=>{
+      const bh = (h-pad.t-pad.b)*(v/max);
+      const x = groupX + gW*0.2 + vi*barW;
+      const y = h-pad.b-bh;
+      ctx.fillStyle = opts.colors[vi];
+      ctx.beginPath();
+      const r=3;
+      ctx.moveTo(x,y+r); ctx.arcTo(x,y,x+barW-2,y,r); ctx.lineTo(x+barW-2-r,y); ctx.arcTo(x+barW-2,y,x+barW-2,y+r,r);
+      ctx.lineTo(x+barW-2,h-pad.b); ctx.lineTo(x,h-pad.b); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = css('--text-faint'); ctx.font='10px '+css('--sans'); ctx.textAlign='center';
+    ctx.fillText(g.label, groupX+gW/2, h-8);
+    ctx.textAlign='left';
+  });
+}
+
+function drawDonut(canvas, entries, opts={}){
+  const dpr = window.devicePixelRatio||1;
+  const size = canvas.width && canvas.getAttribute('width') ? parseInt(canvas.getAttribute('width')) : 180;
+  canvas.width = size*dpr; canvas.height = size*dpr;
+  canvas.style.width=size+'px'; canvas.style.height=size+'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,size,size);
+  const total = entries.reduce((a,e)=>a+e.value,0) || 1;
+  const cx=size/2, cy=size/2, rOuter=size/2-8, rInner=rOuter*0.62;
+  let start = -Math.PI/2;
+  entries.forEach(e=>{
+    const angle = (e.value/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,rOuter,start,start+angle);
+    ctx.arc(cx,cy,rInner,start+angle,start,true);
+    ctx.closePath();
+    ctx.fillStyle = e.color;
+    ctx.fill();
+    start += angle;
+  });
+  ctx.fillStyle = css('--text'); ctx.font='700 15px '+css('--mono'); ctx.textAlign='center';
+  ctx.fillText(fmtMoney(total,{compact:true}), cx, cy-1);
+  ctx.fillStyle = css('--text-faint'); ctx.font='9px '+css('--sans');
+  ctx.fillText('per month', cx, cy+13);
+  ctx.textAlign='left';
+}
+
+function renderLegendList(el, entries){
+  el.innerHTML = entries.map(e=>`<div class="legend item" style="margin-bottom:7px;"><i class="sw" style="background:${e.color}"></i>${e.label} <span class="mono" style="margin-left:auto; color:var(--text-dim);">${fmtMoney(e.value,{compact:true})}</span></div>`).join('');
+  el.style.display='flex'; el.style.flexDirection='column';
+}
+
+function drawGauge(canvas, value, min, max, opts={}){
+  const dpr = window.devicePixelRatio||1;
+  const w = parseInt(canvas.getAttribute('width'))||170, h = parseInt(canvas.getAttribute('height'))||110;
+  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h-8, r=w/2-16;
+  const startA = Math.PI, endA = 0; // top half, left to right
+  const frac = clamp((value-min)/(max-min),0,1);
+  // background zones
+  const zones = opts.zones || [{to:1,color:css('--border')}];
+  let zStart = 0;
+  zones.forEach(z=>{
+    const a0 = startA + (startA-endA)* -1 * 0; // placeholder unused
+  });
+  // simpler: draw base arc + colored zones sequentially
+  ctx.lineCap='round';
+  let prev = 0;
+  (opts.zones||[]).forEach(z=>{
+    const a1 = Math.PI - prev*Math.PI;
+    const a2 = Math.PI - z.to*Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,a1,a2,true);
+    ctx.strokeStyle = z.color; ctx.lineWidth=12; ctx.stroke();
+    prev = z.to;
+  });
+  // ticks
+  ctx.strokeStyle = css('--text-faint'); ctx.lineWidth=1.4;
+  for(let i=0;i<=10;i++){
+    const a = Math.PI - (i/10)*Math.PI;
+    const x1 = cx+Math.cos(a)*(r+9), y1=cy-Math.sin(a)*(r+9);
+    const x2 = cx+Math.cos(a)*(r+14), y2=cy-Math.sin(a)*(r+14);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  // needle
+  const na = Math.PI - frac*Math.PI;
+  const nx = cx+Math.cos(na)*(r-6), ny = cy-Math.sin(na)*(r-6);
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny);
+  ctx.strokeStyle = css('--text'); ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,4.5,0,7); ctx.fillStyle=css('--text'); ctx.fill();
+}
+
+function drawHealthGauge(canvas, score){
+  const dpr = window.devicePixelRatio||1;
+  const size=220;
+  canvas.width=size*dpr; canvas.height=size*dpr; canvas.style.width=size+'px'; canvas.style.height=size+'px';
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,size,size);
+  const cx=size/2, cy=size/2, r=size/2-18;
+  const startA = -Math.PI*0.75, endA = Math.PI*0.75; // 270 deg sweep, gap at bottom
+  // track
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,endA); ctx.strokeStyle=css('--border'); ctx.lineWidth=16; ctx.lineCap='round'; ctx.stroke();
+  // colored zones
+  const zones = [
+    {from:0,to:.4, color:css('--danger')},
+    {from:.4,to:.7, color:css('--warn')},
+    {from:.7,to:1, color:css('--good')},
+  ];
+  zones.forEach(z=>{
+    const a1 = startA + (endA-startA)*z.from;
+    const a2 = startA + (endA-startA)*z.to;
+    ctx.beginPath(); ctx.arc(cx,cy,r,a1,a2); ctx.strokeStyle=z.color+'55'; ctx.lineWidth=16; ctx.lineCap='butt'; ctx.stroke();
+  });
+  // value arc
+  const frac = clamp(score/100,0,1);
+  const aEnd = startA + (endA-startA)*frac;
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,aEnd); ctx.strokeStyle=css('--accent'); ctx.lineWidth=16; ctx.lineCap='round'; ctx.stroke();
+  // ticks
+  ctx.strokeStyle=css('--text-faint'); ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){
+    const a = startA + (endA-startA)*(i/10);
+    const x1=cx+Math.cos(a)*(r+11), y1=cy+Math.sin(a)*(r+11);
+    const x2=cx+Math.cos(a)*(r+16), y2=cy+Math.sin(a)*(r+16);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  // center text
+  ctx.fillStyle=css('--text'); ctx.font='700 40px '+css('--mono'); ctx.textAlign='center';
+  ctx.fillText(Math.round(score), cx, cy+6);
+  ctx.fillStyle=css('--text-faint'); ctx.font='10px '+css('--sans');
+  ctx.fillText('HEALTH SCORE / 100', cx, cy+28);
+  ctx.textAlign='left';
+}
+
+function drawSpark(canvas, arr, color){
+  const {ctx,w,h} = setupCanvas(canvas, 36);
+  ctx.clearRect(0,0,w,h);
+  const min=Math.min(...arr), max=Math.max(...arr);
+  const range = (max-min)||1;
+  ctx.beginPath();
+  arr.forEach((v,i)=>{
+    const x = (w/(arr.length-1))*i;
+    const y = h-4 - ((v-min)/range)*(h-8);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+}
+
+/* ================= RENDER ================= */
+const MONTHS = ['Feb','Mar','Apr','May','Jun','Jul'];
+function renderAll(){
+  document.getElementById('companyTitle').textContent = data.company + ' — Command Deck';
+  document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+  const m = computeMetrics(data);
+  const hs = healthScore(m);
+
+  // Health hero
+  drawHealthGauge(document.getElementById('gaugeHealth'), hs.total);
+  let verdict, desc;
+  if(hs.total>=75){ verdict='Strong position'; desc='Cash flow, growth, and efficiency are well balanced. Maintain discipline while you scale.'; }
+  else if(hs.total>=50){ verdict='Stable, with watch items'; desc='Core metrics are workable but at least one lever — runway, burn efficiency, or growth — needs attention this quarter.'; }
+  else { verdict='Needs intervention'; desc='Multiple metrics are outside healthy ranges. Prioritize extending runway and improving burn efficiency before accelerating spend.'; }
+  document.getElementById('healthVerdict').textContent = verdict;
+  document.getElementById('healthDesc').textContent = desc;
+  const factors = [
+    ['Runway', hs.runwayScore],['Burn efficiency', hs.bmScore],['Growth', hs.growthScore],['Margin', hs.marginScore]
+  ];
+  document.getElementById('factorRows').innerHTML = factors.map(f=>`
+    <div class="factor-row"><span class="fname">${f[0]}</span><span class="progress"><i style="width:${f[1]/25*100}%"></i></span><span class="fval">${Math.round(f[1]/25*100)}%</span></div>
+  `).join('');
+
+  // KPI cards
+  document.getElementById('kpiCash').textContent = fmtMoney(data.cash, {compact:true});
+  document.getElementById('kpiBurn').textContent = (m.netBurn<=0?'+':'') + fmtMoney(Math.abs(m.netBurn),{compact:true}) + (m.netBurn<=0?' profit':'/mo');
+  document.getElementById('kpiRunway').textContent = m.runway===Infinity ? '∞' : m.runway.toFixed(1)+' mo';
+  document.getElementById('kpiGrowth').textContent = fmtPct(m.growthPct);
+
+  function deltaEl(id, val, goodIfPositive=true){
+    const el = document.getElementById(id);
+    const isUp = val>=0;
+    const cls = val===0?'flat':((isUp===goodIfPositive)?'up':'down');
+    el.innerHTML = `<span class="delta ${cls}">${val>=0?'▲':'▼'} ${Math.abs(val).toFixed(1)}% vs last mo</span>`;
+  }
+  const cashDeltaPct = data.revHistory.length>1 ? 0 : 0;
+  deltaEl('kpiCashDelta', ((data.cash - (data.cash - m.netBurn))/data.cash*100) || 0, true);
+  deltaEl('kpiBurnDelta', m.netBurn<=0 ? 5 : -5, true);
+  deltaEl('kpiRunwayDelta', m.runway===Infinity? 5 : (m.runway>6?2:-2), true);
+  deltaEl('kpiGrowthDelta', m.growthPct, true);
+
+  drawSpark(document.getElementById('sparkCash'), data.revHistory.map((r,i)=>data.cash - m.netBurn*(5-i)), css('--accent'));
+  drawSpark(document.getElementById('sparkBurn'), data.expHistory.map((e,i)=>e-data.revHistory[i]), css('--danger'));
+  drawSpark(document.getElementById('sparkRunway'), data.revHistory.map((r,i)=> (data.cash*(0.7+i*0.06)) / Math.max(1,(data.expHistory[i]-r)) ), css('--blue'));
+  drawSpark(document.getElementById('sparkGrowth'), data.revHistory, css('--good'));
+
+  // gauges
+  document.getElementById('gRunwayVal').textContent = m.runway===Infinity?'∞':m.runway.toFixed(1)+'mo';
+  drawGauge(document.getElementById('gaugeRunway'), m.runway===Infinity?24:clamp(m.runway,0,24), 0, 24, {zones:[{to:0.25,color:css('--danger')},{to:0.5,color:css('--warn')},{to:1,color:css('--good')}]});
+
+  document.getElementById('gBurnVal').textContent = m.netBurn<=0?'—':m.burnMultiple.toFixed(2)+'x';
+  drawGauge(document.getElementById('gaugeBurnMult'), clamp(m.netBurn<=0?0:m.burnMultiple,0,5), 0, 5, {zones:[{to:0.3,color:css('--good')},{to:0.6,color:css('--warn')},{to:1,color:css('--danger')}]});
+
+  document.getElementById('gRule40Val').textContent = m.rule40.toFixed(0);
+  drawGauge(document.getElementById('gaugeRule40'), clamp(m.rule40,-20,80), -20, 80, {zones:[{to:0.5,color:css('--danger')},{to:0.7,color:css('--warn')},{to:1,color:css('--good')}]});
+
+  // Cash flow bars
+  const groups = MONTHS.map((mo,i)=>({label:mo, values:[data.revHistory[i], data.expHistory[i]]}));
+  drawBarChart(document.getElementById('chartCashBars'), groups, {colors:[css('--accent'), css('--danger')]});
+
+  // forecast
+  const fCash = [data.cash];
+  for(let i=0;i<6;i++) fCash.push(fCash[fCash.length-1] - m.netBurn);
+  drawLineChart(document.getElementById('chartCashForecast'), [{data:fCash, color: fCash[fCash.length-1]<0?css('--danger'):css('--accent'), fill:true}], {labels:['Now','+1','+2','+3','+4','+5','+6']});
+  const zeroMonth = fCash.findIndex(v=>v<0);
+  document.getElementById('forecastHint').textContent = m.netBurn<=0 ? 'You are cash-flow positive at current run rate — balance is projected to grow.' : (zeroMonth===-1 ? 'Cash remains positive through the forecast window at current burn.' : `At current burn, cash reaches zero in ~month ${zeroMonth}. Plan your next raise well before then.`);
+
+  // revenue trend
+  drawLineChart(document.getElementById('chartRevenue'), [{data:data.revHistory, color:css('--accent'), fill:true}], {labels:MONTHS});
+
+  // margin donut: COGS vs gross profit vs opex vs net
+  const cogs = data.monthlyRevenue*(1-data.grossMarginPct/100);
+  const grossProfit = data.monthlyRevenue - cogs;
+  const opex = m.totalExpenses - cogs;
+  const netProfit = Math.max(0, data.monthlyRevenue - m.totalExpenses);
+  drawDonut(document.getElementById('chartMarginDonut'), [
+    {label:'COGS', value:cogs, color:css('--danger')},
+    {label:'Operating expenses', value:Math.max(opex,0), color:css('--warn')},
+    {label:'Net profit', value:netProfit, color:css('--good')},
+  ]);
+  renderLegendList(document.getElementById('marginLegend'), [
+    {label:'Cost of goods sold', value:cogs, color:css('--danger')},
+    {label:'Operating expenses', value:Math.max(opex,0), color:css('--warn')},
+    {label:'Net profit', value:netProfit, color:css('--good')},
+    {label:'Gross margin', value:data.grossMarginPct, color:css('--accent')},
+  ].map((e,i)=> i===3 ? {label:'Gross margin', value:0, color:css('--accent'), _pct:data.grossMarginPct} : e));
+  document.getElementById('marginLegend').innerHTML += `<div style="margin-top:8px; font-size:11.5px; color:var(--text-faint);">Gross margin: <b class="mono" style="color:var(--text)">${data.grossMarginPct}%</b></div>`;
+
+  // expense donut
+  const palette = [css('--accent'), css('--blue'), css('--warn'), css('--danger'), css('--good'), '#a78bfa'];
+  const expEntries = Object.entries(data.expenses).map(([k,v],i)=>({label:k, value:v, color:palette[i%palette.length]}));
+  drawDonut(document.getElementById('chartExpenseDonut'), expEntries);
+  renderLegendList(document.getElementById('expenseLegend'), expEntries);
+
+  // budget vs actual
+  document.getElementById('budgetRows').innerHTML = Object.keys(data.budget).map(k=>{
+    const b = data.budget[k], a = data.expenses[k]||0;
+    const pct = clamp((a/b)*100,0,160);
+    const over = a>b;
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;"><span>${k}</span><span class="mono ${over?'':''}" style="color:${over?css('--danger'):css('--text-dim')}">${fmtMoney(a,{compact:true})} / ${fmtMoney(b,{compact:true})}</span></div>
+      <div class="progress"><i style="width:${Math.min(pct,100)}%; background:${over?css('--danger'):css('--accent')}"></i></div>
+    </div>`;
+  }).join('');
+
+  // fundraising
+  document.getElementById('raiseAmount').textContent = fmtMoney(data.raisedSoFar,{compact:true}) + ' committed';
+  document.getElementById('raiseTarget').textContent = `of ${fmtMoney(data.targetRaise,{compact:true})} target round`;
+  document.getElementById('raiseBar').style.width = clamp((data.raisedSoFar/data.targetRaise)*100,0,100)+'%';
+  document.getElementById('dispTarget').textContent = fmtMoney(data.targetRaise);
+  document.getElementById('dispRaised').textContent = fmtMoney(data.raisedSoFar);
+
+  const investorMetrics = [
+    ['Cash runway', (m.runway===Infinity?'∞':m.runway.toFixed(1)+' mo'), '12+ mo', m.runway===Infinity||m.runway>=12?'good':(m.runway>=6?'warn':'bad')],
+    ['Burn multiple', m.netBurn<=0?'—':m.burnMultiple.toFixed(2)+'x', '< 2.0x', m.netBurn<=0||m.burnMultiple<2?'good':(m.burnMultiple<3?'warn':'bad')],
+    ['MoM revenue growth', fmtPct(m.growthPct), '10%+', m.growthPct>=10?'good':(m.growthPct>=5?'warn':'bad')],
+    ['Gross margin', data.grossMarginPct+'%', '65%+', data.grossMarginPct>=65?'good':(data.grossMarginPct>=50?'warn':'bad')],
+    ['Rule of 40', m.rule40.toFixed(0), '40+', m.rule40>=40?'good':(m.rule40>=25?'warn':'bad')],
+    ['Headcount efficiency (rev/FTE)', fmtMoney(data.monthlyRevenue*12/data.headcount,{compact:true}), '$150K+', (data.monthlyRevenue*12/data.headcount)>=150000?'good':'warn'],
+  ];
+  document.getElementById('investorTable').innerHTML = investorMetrics.map(r=>`
+    <tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="mono" style="color:var(--text-faint)">${r[2]}</td><td><span class="tag ${r[3]}">${r[3]==='good'?'On track':r[3]==='warn'?'Watch':'At risk'}</span></td></tr>
+  `).join('');
+
+  // treasury
+  const tEntries = Object.entries(data.treasury).map(([k,v],i)=>({label:k, value:v, color:palette[i%palette.length]}));
+  drawDonut(document.getElementById('chartTreasuryDonut'), tEntries);
+  renderLegendList(document.getElementById('treasuryLegend'), tEntries);
+
+  // subscriptions
+  const subTotal = data.subscriptions.reduce((a,s)=>a+s.cost,0);
+  document.getElementById('subRows').innerHTML = data.subscriptions.map(s=>`
+    <div class="sub-row"><div><div class="name">${s.name}</div><div class="cat">${s.cat}</div></div><div class="mono">${fmtMoney(s.cost,{compact:true})}/mo</div><div>${s.renews}</div><div>${s.owner}</div></div>
+  `).join('');
+  document.getElementById('subTotal').textContent = `Total recurring software spend: ${fmtMoney(subTotal)}/mo (${fmtMoney(subTotal*12,{compact:true})}/yr) — ${(subTotal/data.headcount).toFixed(0)} $/head/mo`;
+
+  // goals
+  document.getElementById('goalCards').innerHTML = data.goals.map(g=>{
+    let pct;
+    if(g.inverse){ pct = clamp((1 - (g.current-g.target)/g.current)*100, 0, 100); if(g.current<=g.target) pct=100; }
+    else pct = clamp((g.current/g.target)*100,0,100);
+    const disp = g.unit==='$' ? `${fmtMoney(g.current,{compact:true})} / ${fmtMoney(g.target,{compact:true})}` : `${g.current}${g.unit} ${g.inverse?'→ target '+g.target+g.unit:'/ '+g.target+g.unit}`;
+    return `<div class="card goal-card"><div class="top"><h4>${g.name}</h4><span class="mono" style="font-size:12px; color:var(--text-dim)">${Math.round(pct)}%</span></div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>${disp}</span></div></div>`;
+  }).join('');
+
+  // insights
+  renderInsights(m, hs);
+
+  // checklist
+  renderChecklist();
+
+  // simulator init
+  document.getElementById('simGrowth').value = data.simGrowth;
+  document.getElementById('simHires').value = data.simHires;
+  document.getElementById('simSpend').value = data.simSpend;
+  updateSimulator();
+
+  saveData();
+}
+
+function renderInsights(m, hs){
+  const cards = [];
+  if(m.runway !== Infinity && m.runway < 9){
+    cards.push({type:'risk', icon:'⚠', title:'Runway is under 9 months', body:`At the current net burn of ${fmtMoney(m.netBurn,{compact:true})}/mo, cash lasts about ${m.runway.toFixed(1)} months. Start fundraising conversations now, or trim non-essential spend to extend the window.`});
+  }
+  if(m.netBurn>0 && m.burnMultiple>2){
+    cards.push({type:'warn', icon:'📉', title:'Burn multiple is inefficient', body:`You're spending ${m.burnMultiple.toFixed(2)}x for every dollar of net-new revenue. Investors typically want to see under 2x at your stage — look at payroll and marketing spend first.`});
+  }
+  if(m.growthPct>=10){
+    cards.push({type:'pos', icon:'🚀', title:'Growth is strong', body:`Revenue grew ${fmtPct(m.growthPct)} month-over-month. If this compounds, keep an eye on whether burn scales proportionally or lags behind.`});
+  }
+  if(data.grossMarginPct<60){
+    cards.push({type:'warn', icon:'🧮', title:'Gross margin has room to improve', body:`At ${data.grossMarginPct}%, margin is below the 65-70% range typical for a healthy scale-up. Review COGS drivers — vendor contracts, delivery costs, or pricing.`});
+  } else {
+    cards.push({type:'pos', icon:'✅', title:'Gross margin is healthy', body:`At ${data.grossMarginPct}%, your margin gives room to absorb growth investments without eroding profitability.`});
+  }
+  const subTotal = data.subscriptions.reduce((a,s)=>a+s.cost,0);
+  if(subTotal/data.headcount > 100){
+    cards.push({type:'warn', icon:'🧾', title:'Software spend per head is elevated', body:`Recurring tool spend is ${(subTotal/data.headcount).toFixed(0)} $/head/mo. A quarterly license audit often recovers 10-20% here.`});
+  }
+  if(data.raisedSoFar/data.targetRaise < 0.5 && m.runway!==Infinity && m.runway<12){
+    cards.push({type:'risk', icon:'💰', title:'Raise is behind runway', body:`Only ${((data.raisedSoFar/data.targetRaise)*100).toFixed(0)}% of the target round is committed while runway sits at ${m.runway.toFixed(1)} months. Tighten the fundraising timeline.`});
+  }
+  if(m.rule40>=40){
+    cards.push({type:'pos', icon:'📈', title:'Rule of 40 is on target', body:`Combined growth and margin score ${m.rule40.toFixed(0)}, at or above the 40 benchmark investors use to judge growth efficiency.`});
+  }
+  document.getElementById('insightCards').innerHTML = cards.map(c=>`
+    <div class="insight ${c.type}"><div class="icon">${c.icon}</div><div><h4>${c.title}</h4><p>${c.body}</p></div></div>
+  `).join('');
+}
+
+function renderChecklist(){
+  document.getElementById('checklist').innerHTML = data.checklist.map((c,i)=>`
+    <label class="check-item ${c.done?'done':''}"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck(${i})"><span>${c.t}</span></label>
+  `).join('');
+}
+function toggleCheck(i){ data.checklist[i].done = !data.checklist[i].done; saveData(); renderChecklist(); }
+
+/* ================= SIMULATOR ================= */
+['simGrowth','simHires','simSpend'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateSimulator);
+});
+function updateSimulator(){
+  const growth = +document.getElementById('simGrowth').value;
+  const hires = +document.getElementById('simHires').value;
+  const spendChange = +document.getElementById('simSpend').value;
+  document.getElementById('simGrowthLbl').textContent = growth+'%/mo';
+  document.getElementById('simHiresLbl').textContent = (hires>=0?'+':'')+hires+' hires';
+  document.getElementById('simSpendLbl').textContent = (spendChange>=0?'+':'')+spendChange+'%';
+  data.simGrowth = growth; data.simHires = hires; data.simSpend = spendChange;
+
+  const newRevenue = data.monthlyRevenue * (1+growth/100);
+  const newGrowthAbs = newRevenue - data.monthlyRevenue;
+  const nonPayroll = Object.entries(data.expenses).filter(([k])=>k!=='Payroll').reduce((a,[,v])=>a+v,0);
+  const newNonPayroll = nonPayroll * (1+spendChange/100);
+  const newPayroll = data.expenses.Payroll + hires*9000;
+  const newExpenses = newNonPayroll + newPayroll;
+  const newNetBurn = newExpenses - newRevenue;
+  const newRunway = newNetBurn>0 ? data.cash/newNetBurn : Infinity;
+  const newBurnMultiple = newGrowthAbs>0 ? newNetBurn/newGrowthAbs : (newNetBurn<=0?0:99);
+  const newProfitMargin = newRevenue ? ((newRevenue-newExpenses)/newRevenue)*100 : 0;
+  const newRule40 = growth*1 /*approx mo growth% used directly*/ + newProfitMargin;
+  // note: using monthly growth% directly as proxy consistent with headline growth metric
+
+  document.getElementById('simRunway').textContent = newRunway===Infinity?'∞':newRunway.toFixed(1)+' mo';
+  document.getElementById('simBurn').textContent = (newNetBurn<=0?'+':'') + fmtMoney(Math.abs(newNetBurn),{compact:true}) + (newNetBurn<=0?' profit':'/mo');
+  document.getElementById('simBurnMult').textContent = newNetBurn<=0?'—':newBurnMultiple.toFixed(2)+'x';
+  document.getElementById('simRule40').textContent = newRule40.toFixed(0);
+
+  // chart: compare current vs simulated cash forecast
+  const curBurn = computeMetrics(data).netBurn;
+  const cur=[data.cash], sim=[data.cash];
+  for(let i=0;i<6;i++){ cur.push(cur[cur.length-1]-curBurn); sim.push(sim[sim.length-1]-newNetBurn); }
+  drawLineChart(document.getElementById('chartSim'), [
+    {data:cur, color:css('--text-faint'), fill:false},
+    {data:sim, color:css('--accent'), fill:true},
+  ], {labels:['Now','+1','+2','+3','+4','+5','+6'], height:180});
+}
+function resetSimulator(){
+  document.getElementById('simGrowth').value = 15;
+  document.getElementById('simHires').value = 0;
+  document.getElementById('simSpend').value = 0;
+  updateSimulator();
+}
+
+/* ================= EDIT MODAL ================= */
+const EDIT_FIELDS = [
+  {key:'company', label:'Company name', type:'text'},
+  {key:'cash', label:'Cash balance ($)', type:'number'},
+  {key:'monthlyRevenue', label:'Monthly revenue ($)', type:'number'},
+  {key:'prevMonthlyRevenue', label:'Prior month revenue ($)', type:'number'},
+  {key:'grossMarginPct', label:'Gross margin (%)', type:'number'},
+  {key:'headcount', label:'Headcount', type:'number'},
+  {key:'targetRaise', label:'Target raise ($)', type:'number'},
+  {key:'raisedSoFar', label:'Raised so far ($)', type:'number'},
+  {key:'exp_Payroll', label:'Payroll expense ($/mo)', type:'number'},
+  {key:'exp_Tools & Software', label:'Tools & software ($/mo)', type:'number'},
+  {key:'exp_Marketing', label:'Marketing ($/mo)', type:'number'},
+  {key:'exp_Facilities', label:'Facilities ($/mo)', type:'number'},
+  {key:'exp_Other Opex', label:'Other opex ($/mo)', type:'number'},
+];
+function openModal(){
+  const wrap = document.getElementById('editFields');
+  wrap.innerHTML = EDIT_FIELDS.map(f=>{
+    let val;
+    if(f.key.startsWith('exp_')) val = data.expenses[f.key.slice(4)];
+    else val = data[f.key];
+    return `<div class="field"><label>${f.label}</label><input data-key="${f.key}" type="${f.type}" value="${val}"></div>`;
+  }).join('');
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('editModal').classList.remove('open'); }
+function saveEdits(){
+  document.querySelectorAll('#editFields input').forEach(inp=>{
+    const key = inp.getAttribute('data-key');
+    const val = inp.type==='number' ? parseFloat(inp.value)||0 : inp.value;
+    if(key.startsWith('exp_')) data.expenses[key.slice(4)] = val;
+    else data[key] = val;
+  });
+  // update history tail to reflect new revenue/expense for continuity
+  data.revHistory[data.revHistory.length-1] = data.monthlyRevenue;
+  data.revHistory[data.revHistory.length-2] = data.prevMonthlyRevenue;
+  data.expHistory[data.expHistory.length-1] = Object.values(data.expenses).reduce((a,b)=>a+b,0);
+  closeModal();
+  renderAll();
+}
+
+/* ================= INIT ================= */
+window.addEventListener('resize', ()=>{ clearTimeout(window._rt); window._rt=setTimeout(renderAll,150); });
+renderAll();
+</script>
+</body>
+</html>
